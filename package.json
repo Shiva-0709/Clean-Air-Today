@@ -1,0 +1,9 @@
+{
+  "name": "clean-air-today",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple, mobile-friendly air quality dashboard with Netlify serverless functions for AI advice and Airo chat.",
+  "engines": {
+    "node": ">=18"
+  }
+}

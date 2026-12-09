@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Air Today</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1 class="app-title">Clean Air Today</h1>
+      <p class="app-subtitle">Simple air quality updates for your city</p>
+    </header>
+
+    <!-- Feature 1: City search box -->
+    <form id="search-form" class="search-form" novalidate>
+      <label for="city-input" class="visually-hidden">City name</label>
+      <input
+        id="city-input"
+        class="search-input"
+        type="text"
+        name="city"
+        placeholder="Enter a city name (e.g., Chennai)"
+        autocomplete="off"
+        required
+      >
+      <button id="search-button" class="search-button" type="submit">Check Air</button>
+    </form>
+
+    <!-- Loading state -->
+    <section id="loading-state" class="status-box loading-box" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Checking today's air quality...</p>
+    </section>
+
+    <!-- Error state -->
+    <section id="error-state" class="status-box error-box" hidden role="alert">
+      <p id="error-message" class="error-message"></p>
+    </section>
+
+    <!-- Main air quality results -->
+    <section id="results-section" class="results" hidden aria-live="polite">
+      <p id="location-name" class="location-name"></p>
+
+      <!-- Feature 2: Large, color-coded verdict -->
+      <div id="verdict-card" class="verdict-card">
+        <div id="verdict-emoji" class="verdict-emoji" aria-hidden="true"></div>
+        <h2 id="verdict-level" class="verdict-level"></h2>
+        <p id="verdict-advice" class="verdict-advice"></p>
+      </div>
+
+      <!-- Feature 5: Horizontal scale bar (Good to Hazardous) with marker -->
+      <div class="scale-section" aria-label="Air quality scale from Good to Hazardous">
+        <div class="scale-bar-wrapper">
+          <div id="scale-marker" class="scale-marker" aria-hidden="true">
+            <span class="scale-marker-dot"></span>
+          </div>
+          <div class="scale-bar">
+            <span class="scale-segment band-good" title="Good (0 to 50)"></span>
+            <span class="scale-segment band-moderate" title="Moderate (51 to 100)"></span>
+            <span class="scale-segment band-sensitive" title="Unhealthy for sensitive people (101 to 150)"></span>
+            <span class="scale-segment band-unhealthy" title="Unhealthy (151 to 200)"></span>
+            <span class="scale-segment band-very-unhealthy" title="Very unhealthy (201 to 300)"></span>
+            <span class="scale-segment band-hazardous" title="Hazardous (301 and above)"></span>
+          </div>
+        </div>
+        <div class="scale-labels">
+          <span>Good</span>
+          <span>Hazardous</span>
+        </div>
+      </div>
+
+      <!-- Feature 3 & 4: Supporting numbers with friendly names and info explanations -->
+      <div class="metrics-list">
+        <article class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Air Quality Score (AQI)</span>
+            <button
+              type="button"
+              class="info-button"
+              aria-expanded="false"
+              aria-controls="info-aqi"
+              aria-label="Explain Air Quality Score (AQI)"
+            >i</button>
+          </div>
+          <div id="value-aqi" class="metric-value">--</div>
+          <p class="metric-unit">United States Air Quality Index scale (0 to 500)</p>
+          <p id="info-aqi" class="info-text" hidden>
+            The Air Quality Score (AQI) is a simple number from 0 to 500 that tells you how clean or polluted the air is today, where lower numbers mean cleaner air.
+          </p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Tiny dust particles (PM2.5)</span>
+            <button
+              type="button"
+              class="info-button"
+              aria-expanded="false"
+              aria-controls="info-pm25"
+              aria-label="Explain Tiny dust particles (PM2.5)"
+            >i</button>
+          </div>
+          <div id="value-pm25" class="metric-value">--</div>
+          <p class="metric-unit">micrograms per cubic meter (&#181;g/m&#179;)</p>
+          <p id="info-pm25" class="info-text" hidden>
+            Tiny dust particles (PM2.5) are bits of pollution so small they can go deep into your lungs, mostly from vehicles, burning, and construction.
+          </p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Larger dust particles (PM10)</span>
+            <button
+              type="button"
+              class="info-button"
+              aria-expanded="false"
+              aria-controls="info-pm10"
+              aria-label="Explain Larger dust particles (PM10)"
+            >i</button>
+          </div>
+          <div id="value-pm10" class="metric-value">--</div>
+          <p class="metric-unit">micrograms per cubic meter (&#181;g/m&#179;)</p>
+          <p id="info-pm10" class="info-text" hidden>
+            Larger dust particles (PM10) are coarse bits of dust, pollen, and road dirt that can irritate your eyes, nose, and throat.
+          </p>
+        </article>
+      </div>
+
+      <!-- Profile selector (pick one at a time, or none for general tips) -->
+      <section class="profile-section" aria-label="Choose what fits you best">
+        <h3 class="section-heading">Who are these tips for?</h3>
+        <div id="profile-buttons" class="profile-buttons">
+          <button type="button" class="profile-button" data-profile="breathing" aria-pressed="false">
+            I have breathing problems
+          </button>
+          <button type="button" class="profile-button" data-profile="commuter" aria-pressed="false">
+            I travel by bike or bus
+          </button>
+          <button type="button" class="profile-button" data-profile="exercise" aria-pressed="false">
+            I exercise outside
+          </button>
+          <button type="button" class="profile-button" data-profile="family" aria-pressed="false">
+            I have kids or elderly parents at home
+          </button>
+        </div>
+      </section>
+
+      <!-- Advice card showing exactly 3 short tips -->
+      <section id="advice-card" class="advice-card" aria-live="polite">
+        <div class="advice-header">
+          <h3 class="advice-title">What you can do today</h3>
+          <span id="advice-source-label" class="advice-badge">Standard advice</span>
+        </div>
+        <p id="advice-fallback-note" class="advice-note" hidden></p>
+        <p id="advice-loading" class="advice-loading" hidden>Getting personalized tips...</p>
+        <ul id="advice-list" class="advice-list"></ul>
+      </section>
+
+      <!-- Airo chat assistant -->
+      <section id="chat-section" class="chat-card" aria-label="Ask Airo about air quality">
+        <div class="chat-header">
+          <div>
+            <h3 class="chat-title">Ask Airo</h3>
+            <p class="chat-subtitle">Friendly air quality helper</p>
+          </div>
+          <button id="clear-chat-button" type="button" class="chat-clear-button">Clear chat</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <p id="chat-typing" class="chat-typing" hidden>Airo is typing...</p>
+
+        <form id="chat-form" class="chat-form" novalidate>
+          <label for="chat-input" class="visually-hidden">Ask Airo a question</label>
+          <input
+            id="chat-input"
+            class="chat-input"
+            type="text"
+            maxlength="200"
+            placeholder="Ask about today's air (max 200 characters)"
+            autocomplete="off"
+          >
+          <button id="chat-send-button" class="chat-send-button" type="submit">Send</button>
+        </form>
+        <p id="chat-char-count" class="chat-char-count">0 / 200 characters</p>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
