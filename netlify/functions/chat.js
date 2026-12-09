@@ -72,7 +72,7 @@ exports.handler = async (event) => {
 
   const clientIp = getClientIp(event.headers || {});
   if (isRateLimited(clientIp)) {
-    return jsonResponse(429, { error: "You have sent too many messages. Please wait a minute and try again." });
+    return jsonResponse(429, { error: "Airo is busy right now. Please try again in a minute." });
   }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -157,17 +157,30 @@ exports.handler = async (event) => {
     });
 
     if (!response.ok) {
+      const errorBody = await response.text().catch(() => "");
+      console.error("Gemini chat error:", response.status, errorBody);
+      if (response.status === 429) {
+        return jsonResponse(429, { error: "Airo is busy right now. Please try again in a minute." });
+      }
       return jsonResponse(502, { error: "Airo is having trouble answering right now. Please try again in a moment." });
     }
 
     const data = await response.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return jsonResponse(502, { error: "Airo is having trouble answering right now. Please try again in a moment." });
+    const candidate = data?.candidates?.[0];
+    const reply = candidate?.content?.parts?.[0]?.text;
+    const isBlocked =
+      Boolean(data?.promptFeedback?.blockReason) ||
+      candidate?.finishReason === "SAFETY" ||
+      candidate?.finishReason === "RECITATION" ||
+      candidate?.finishReason === "PROHIBITED_CONTENT";
+
+    if (isBlocked || typeof reply !== "string" || !reply.trim()) {
+      return jsonResponse(200, { reply: "Sorry, I can only help with air quality questions." });
     }
 
     return jsonResponse(200, { reply: reply.trim() });
-  } catch {
+  } catch (err) {
+    console.error("Gemini chat request failed:", err?.message || "Unknown error");
     return jsonResponse(502, { error: "Airo is having trouble answering right now. Please try again in a moment." });
   }
 };
